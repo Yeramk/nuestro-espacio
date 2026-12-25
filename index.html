@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071a3d">
+<title>ARBITRA · Mi sistema arbitral</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+/* ARBITRA renovada · secretario-first · azul/blanco/amarillo */
+:root{--navy:#071a3d;--blue:#0a47a6;--sky:#2f7de1;--ball:#ffc400;--bg:#eef3fb;--card:#fff;--ink:#10203d;--mut:#64748f;--line:#dbe5f3;--ok:#12805c;--bad:#c0392b;--r:22px;--sh:0 14px 34px rgba(7,26,61,.13)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,system-ui,sans-serif;background:radial-gradient(900px 500px at 110% -10%,#ffe58a66,transparent 60%),radial-gradient(800px 600px at -20% 0,#2f7de133,transparent 55%),var(--bg);color:var(--ink)}
+h1,h2,h3,.num{font-family:Sora,Inter,sans-serif}h1{font-size:clamp(28px,6vw,44px);line-height:1.05;margin:.2em 0}h2{font-size:21px;margin:.2em 0 .5em}h3{font-size:16px;margin:.2em 0}
+a{color:var(--blue)}button{font:inherit;cursor:pointer}.wrap{max-width:1080px;margin:0 auto;padding:18px 16px 110px}
+.hero{position:relative;overflow:hidden;border-radius:30px;padding:28px;color:#fff;background:linear-gradient(135deg,#071a3d,#0a47a6 62%,#2f7de1);box-shadow:var(--sh)}
+.hero:after{content:"";position:absolute;width:340px;height:340px;border:34px solid #ffc40033;border-radius:50%;right:-130px;top:-150px}
+.hero .ball{position:absolute;right:22px;bottom:-38px;width:130px;height:130px;border-radius:50%;background:var(--ball);opacity:.95}
+.hero .ball:before,.hero .ball:after{content:"";position:absolute;inset:12px;border:3px solid #071a3d55;border-radius:50%}
+.eyebrow{text-transform:uppercase;letter-spacing:.16em;font-size:11px;font-weight:800;color:var(--ball)}
+.mut{color:var(--mut)}.sm{font-size:13px}.hero .mut{color:#cfe2ff}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:0 6px 20px rgba(7,26,61,.06)}
+.card.dark{background:linear-gradient(150deg,#0a2a63,#071a3d);color:#fff;border:0}.card.dark .mut{color:#bcd4f7}
+.num{font-size:34px;font-weight:800}.chip{display:inline-flex;gap:5px;align-items:center;padding:4px 10px;border-radius:999px;background:#e8f0fd;color:var(--blue);font-size:12px;font-weight:700}
+.chip.y{background:#fff3bf;color:#7a5b00}.chip.o{background:#dcf5ea;color:var(--ok)}.chip.r{background:#fde3df;color:var(--bad)}
+.btn{border:0;border-radius:999px;padding:12px 18px;background:var(--blue);color:#fff;font-weight:800;box-shadow:0 8px 18px rgba(10,71,166,.25)}
+.btn.y{background:var(--ball);color:#231a00}.btn.g{background:#fff;color:var(--blue);border:1px solid var(--line);box-shadow:none}.btn.d{background:#fde3df;color:var(--bad);box-shadow:none}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:14px 4px;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+label{display:block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:14px 0 6px}
+input,select,textarea{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:14px;font:inherit;background:#fff;color:var(--ink)}
+textarea{min-height:84px;resize:vertical}.f2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.f2{grid-template-columns:1fr}}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;display:flex;gap:2px;background:#071a3df2;backdrop-filter:blur(14px);border-radius:999px;padding:7px;box-shadow:var(--sh);max-width:96vw;overflow:auto}
+nav a{color:#cfe2ff;text-decoration:none;font-weight:700;font-size:13px;padding:9px 13px;border-radius:999px;white-space:nowrap}nav a.on{background:var(--ball);color:#231a00}
+.rate{display:flex;flex-wrap:wrap;gap:8px}.rate button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:10px 14px;font-weight:800}.rate button.on{background:var(--navy);color:var(--ball);border-color:var(--navy)}
+table{width:100%;border-collapse:collapse}td,th{padding:10px 6px;border-bottom:1px solid var(--line);text-align:left}th{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+.avail{overflow:auto}.avail table{min-width:760px}.avail td{text-align:center}.avail button{width:38px;height:34px;border-radius:10px;border:1.5px solid var(--line);background:#fff}.avail button.on{background:var(--ball);border-color:#e0aa00;font-weight:900}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:92px;z-index:40;background:#071a3d;color:#fff;padding:13px 18px;border-radius:999px;box-shadow:var(--sh);display:none;max-width:92vw;text-align:center}
+.skel{height:120px;border-radius:var(--r);background:linear-gradient(100deg,#dbe5f3,#f4f8ff,#dbe5f3);background-size:200% 100%;animation:p 1.2s infinite}@keyframes p{to{background-position:-200% 0}}
+.bar{height:10px;background:#e8f0fd;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--sky),var(--ball));border-radius:99px}
+details{margin-top:10px}summary{cursor:pointer;font-weight:800;color:var(--blue)}
+@media(prefers-color-scheme:dark){:root{--bg:#081426;--card:#0e2142;--ink:#eef4ff;--mut:#a9bcd8;--line:#213a63}input,select,textarea,.rate button,.avail button{background:#0b1c38;color:var(--ink)}.btn.g{background:#0b1c38}}
+</style>
+</head>
+<body>
+<main class="wrap" id="app"><div class="skel"></div></main>
+<nav id="nav" hidden></nav><div id="toast"></div>
+<script>
+/* ============ ARBITRA · nueva interfaz, mismos datos ============
+   Mismo proyecto Supabase y mismas tablas que la versión anterior.
+   La lógica económica se conserva exacta (ver netOfGame/calc). */
+const sb=supabase.createClient('https://wfzzocnfbdcaacrltkzt.supabase.co','sb_publishable_pcPjkFEiOTo8nPnnSALtzA_wUSZgfrR');
+const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hoy=()=>new Date().toLocaleDateString('sv-SE');
+const fd=d=>d?new Date(String(d).slice(0,10)+'T12:00:00').toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'}):'—';
+const fh=d=>d?new Date(d).toLocaleString('es-ES',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—';
+const eur=n=>(+n||0).toLocaleString('es-ES',{style:'currency',currency:'EUR'});
+const nf=n=>n==null||isNaN(n)?'—':(+n).toLocaleString('es-ES',{maximumFractionDigits:1});
+const av=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+let D={games:[],assign:[],cats:[],rules:[],rates:[],goals:[],actions:[],tests:[],ledger:[],settings:{},seasons:[],learn:[]};
+let rating=0;
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',3400)}
+const cat=id=>D.cats.find(c=>c.id==id),loc=id=>D.rates.find(r=>r.id==id);
+const catName=x=>x?.categories?.name||cat(x?.category_id)?.name||'Partido';
+const comp=x=>cat(x?.category_id)?.competition||x?.categories?.competition||'Sin competición';
+const completed=g=>!g.match_status||['Disputado','Reanudado'].includes(g.match_status);
+const season=()=>D.seasons.find(s=>s.name=='2026-27');
+const sGames=()=>{const s=season();return s?D.games.filter(g=>g.season_id==s.id):D.games};
+
+/* --- Economía: lógica exacta conservada de la versión anterior --- */
+const C100=v=>Math.round((+v||0)*100);
+const irpfDef=()=>+(D.settings.irpf_rate??2),irpf=g=>+(g.irpf_rate??irpfDef());
+const rEven=x=>{const f=Math.floor(x),d=x-f;return Math.abs(d-.5)<1e-9?(f%2===0?f:f+1):Math.round(x)}; // redondeo a par de Gesdeportiva
+function netOfGame(g){const t=C100(g.total_fee),base=C100(g.fee_referee)+C100(g.extra_fee),r=rEven(base*irpf(g)/100);
+ const auto=(t-r)/100,has=g.net_override!=null&&g.net_override!=='';
+ return{gross:t/100,ret:r/100,auto,net:has?+g.net_override:auto,manual:has}}
+function calc(catId,role,date,locId){const rs=D.rules.filter(r=>r.category_id==catId&&r.valid_from<=date).sort((a,b)=>b.valid_from.localeCompare(a.valid_from))[0],t=loc(locId);
+ return{fee:rs?(role=='Mesa'?rs.table_fee:rs.referee_fee):null,tr:t?t.amount:null}}
+const nx=d=>{const t=new Date(d+'T12:00:00Z');t.setUTCMonth(t.getUTCMonth()+1);return t.toISOString().slice(0,10)};
+const pmOf=(d,ov)=>ov?String(ov).slice(0,7):String(nx(String(d).slice(0,7)+'-01')).slice(0,7);
+const monthName=pm=>new Date(pm+'-01T12:00:00').toLocaleDateString('es-ES',{month:'long',year:'numeric'});
+
+/* --- Carga: mismas tablas, sin mecanismos automáticos nuevos --- */
+async function load(){
+ const q=(t,o)=>sb.from(t).select(o||'*');
+ const r=await Promise.all([
+  q('games','*,categories(name)').order('played_on',{ascending:false}),
+  q('assignments','*,categories(name)').order('starts_at'),
+  q('categories').order('sort'),q('fee_rules'),q('transport_rates'),
+  q('goals'),q('development_actions').order('due_on'),q('rules_tests').order('month',{ascending:false}),
+  q('ledger').order('occurred_on',{ascending:false}),q('user_settings'),q('seasons').order('name',{ascending:false}),q('learnings')]);
+ const keys=['games','assign','cats','rules','rates','goals','actions','tests','ledger','set','seasons','learn'];
+ keys.forEach((k,i)=>{if(r[i].error)console.error(k,r[i].error);D[k]=r[i].data||[]});
+ D.settings=(D.set||[])[0]||{};
+}
+const NAV=[['#/','Inicio'],['#/agenda','Agenda'],['#/evo','Evolución'],['#/metas','Metas'],['#/eco','Economía'],['#/disp','Disponibilidad']];
+function renderNav(){const h=location.hash||'#/';$('#nav').innerHTML=NAV.map(([u,t])=>`<a href="${u}" class="${h===u||(u!=='#/'&&h.startsWith(u))?'on':''}">${t}</a>`).join('')}
+
+/* --- Piezas comunes --- */
+const upcoming=()=>D.assign.filter(a=>['Programado','Confirmado'].includes(a.status)&&String(a.starts_at).slice(0,10)>=hoy()).sort((a,b)=>a.starts_at.localeCompare(b.starts_at));
+const unreg=()=>D.assign.filter(a=>['Programado','Confirmado'].includes(a.status)&&String(a.starts_at).slice(0,10)<hoy()&&!D.games.some(g=>g.assignment_id==a.id));
+const active=a=>['Pendiente','En curso','Aplazada'].includes(a.status);
+/* Agrupa seguimientos automáticos repetidos para que no hagan ruido */
+function dedupeActions(list){const seen=new Map(),out=[];
+ for(const a of list){const k=norm(a.title).startsWith('revisar el objetivo')?'__auto__':norm(a.title);
+  if(seen.has(k)){seen.get(k).dup=(seen.get(k).dup||1)+1}else{const c={...a,dup:1};seen.set(k,c);out.push(c)}}
+ return out}
+const gameRow=g=>`<div class="row"><div><b>${E(g.home||'')} – ${E(g.away||'')}</b><div class="mut sm">${fd(g.played_on)} · ${E(catName(g))} · ${E(g.role||'')} ${g.partner?'· con '+E(g.partner):''}</div></div>
+ <span class="chip ${g.overall>=8?'o':g.overall&&g.overall<7?'r':'y'}">${g.overall?nf(g.overall):'—'}</span></div>`;
+const asgRow=a=>`<div class="row"><div><b>${E(a.home||'')} – ${E(a.away||'')}</b><div class="mut sm">${fh(a.starts_at)} · ${E(catName(a))} · ${E(a.role||'')} ${a.partner?'· con '+E(a.partner):''} ${loc(a.locality_id)?'· '+E(loc(a.locality_id).locality):''}</div></div>
+ <span class="chip">${E(a.status||'')}</span></div>`;
+
+/* --- Inicio: lo que Yeray mira de verdad --- */
+function vHome(){
+ const gs=sGames().filter(completed),rated=gs.filter(g=>g.overall),next=upcoming()[0],pend=unreg();
+ const metas=dedupeActions(D.actions.filter(active)).sort((a,b)=>String(a.due_on||'9999').localeCompare(String(b.due_on||'9999'))).slice(0,4);
+ const last=gs.slice(0,3),name=D.settings.referee_name||'Yeray';
+ return `<section class="hero"><div class="eyebrow">ARBITRA · Grupo 2 FCB</div>
+ <h1>Hola, ${E(name)}.<br>Tu temporada, en orden.</h1>
+ <p class="mut" style="max-width:520px;position:relative;z-index:1">Secretario-first: tú pitas y me lo cuentas en un audio; aquí queda todo registrado, evaluado y con las metas a la vista.</p>
+ <div class="ball"></div></section>
+ <div class="grid g3" style="margin-top:14px">
+  <div class="card"><div class="num">${gs.length}</div><div class="mut sm">partidos esta temporada</div></div>
+  <div class="card"><div class="num">${nf(av(rated.map(g=>+g.overall)))}</div><div class="mut sm">valoración media</div></div>
+  <div class="card"><div class="num">${gs.filter(g=>g.role=='Principal').length}<span class="mut" style="font-size:18px">/${gs.length}</span></div><div class="mut sm">como Principal</div></div>
+ </div>
+ <div class="grid g2" style="margin-top:14px">
+  <section class="card dark"><div class="eyebrow">Próxima designación</div>
+   ${next?`<h2>${E(next.home||'')} – ${E(next.away||'')}</h2><p class="mut">${fh(next.starts_at)} · ${E(catName(next))} · ${E(next.role||'')}${next.partner?' · con '+E(next.partner):''}</p>
+   <p class="sm">Compromiso sugerido: pasos y doble regate bajo control, protocolo con la mesa antes de reanudar.</p>`
+   :`<h2>Sin designaciones próximas</h2><p class="mut">Cuando Sergio designe, aparecerá aquí. Mientras, la disponibilidad inteligente te espera.</p>
+   <a class="btn y" href="#/disp" style="display:inline-block;text-decoration:none">Preparar disponibilidad</a>`}
+   ${pend.length?`<p><span class="chip r">${pend.length} sin registrar</span></p>${pend.map(a=>`<div class="row"><span>${E(a.home||'')} – ${E(a.away||'')} <span class="mut sm">${fd(a.starts_at)}</span></span><a class="btn y" style="text-decoration:none;padding:8px 13px" href="#/registrar/${a.id}">Registrar</a></div>`).join('')}`:''}
+  </section>
+  <section class="card"><div class="eyebrow" style="color:var(--blue)">Metas intermedias</div><h2>Lo siguiente que cuenta</h2>
+   ${metas.length?metas.map(a=>`<div class="row"><div><b>${E(a.title)}</b><div class="mut sm">${a.due_on?'Hasta '+fd(a.due_on):'Sin fecha'} · ${E(a.area||'')}</div></div>${a.due_on&&a.due_on<hoy()?'<span class="chip r">vencida</span>':'<span class="chip o">en curso</span>'}</div>`).join(''):'<p class="mut">Sin metas activas.</p>'}
+   <p><a class="btn g" href="#/metas" style="text-decoration:none">Ver metas y tests</a></p></section>
+ </div>
+ <section class="card" style="margin-top:14px"><div class="eyebrow" style="color:var(--blue)">Señales recientes</div><h2>Contra la sensación, hechos</h2>
+  ${last.map(gameRow).join('')||'<p class="mut">Aún sin partidos registrados.</p>'}
+  <p class="sm mut">Tras cada jornada: designación recibida, rol, compañero, nota, un acierto y un error. En la revisión mensual vemos si avanzas de verdad.</p></section>`}
+
+/* --- Agenda e historial --- */
+function vAgenda(){
+ const up=upcoming(),past=D.assign.filter(a=>String(a.starts_at).slice(0,10)<hoy()).sort((a,b)=>b.starts_at.localeCompare(a.starts_at)).slice(0,30);
+ return `<div class="eyebrow" style="color:var(--blue)">Agenda</div><h1>Designaciones</h1>
+ <p><a class="btn" href="#/nueva" style="text-decoration:none">+ Nueva designación</a>
+ <a class="btn g" href="#/registrar" style="text-decoration:none">Registrar partido suelto</a></p>
+ <section class="card"><h2>Próximas</h2>${up.map(asgRow).join('')||'<p class="mut">Nada próximo. Navidad manda.</p>'}</section>
+ <section class="card" style="margin-top:14px"><h2>Pasadas</h2>${past.map(a=>`<div>${asgRow(a)}${['Programado','Confirmado'].includes(a.status)?`<p style="margin:0 0 10px"><a class="btn y" style="text-decoration:none;padding:8px 13px" href="#/registrar/${a.id}">Registrar evaluación</a></p>`:''}</div>`).join('')}</section>
+ <section class="card" style="margin-top:14px"><h2>Historial de partidos</h2>
+ <input id="q" placeholder="Buscar equipo, compañero, categoría…" oninput="filterGames(this.value)"><div id="glist">${sGames().slice(0,40).map(gameRow).join('')}</div></section>`}
+function filterGames(q){q=norm(q);$('#glist').innerHTML=sGames().filter(g=>norm([g.home,g.away,g.partner,catName(g)].join(' ')).includes(q)).slice(0,40).map(gameRow).join('')||'<p class="mut">Sin resultados.</p>'}
+
+/* --- Evolución --- */
+function vEvo(){
+ const gs=sGames().filter(g=>completed(g)&&g.overall);
+ const byMonth={};gs.forEach(g=>{const m=String(g.played_on).slice(0,7);(byMonth[m]=byMonth[m]||[]).push(+g.overall)});
+ const months=Object.keys(byMonth).sort(),vals=months.map(m=>av(byMonth[m]));
+ const pts=vals.map((v,i)=>`${40+i*(520/Math.max(1,months.length-1))},${150-(v-4)*18}`).join(' ');
+ const group=(key)=>{const o={};gs.forEach(g=>{const k=key(g);(o[k]=o[k]||[]).push(+g.overall)});
+  return Object.entries(o).sort((a,b)=>b[1].length-a[1].length).map(([k,v])=>`<div class="row"><span><b>${E(k)}</b> <span class="mut sm">${v.length} partidos</span></span><span class="chip">${nf(av(v))}</span></div>`).join('')};
+ const partners={};gs.forEach(g=>{if(g.partner&&g.partner!='-')partners[g.partner]=(partners[g.partner]||0)+1});
+ return `<div class="eyebrow" style="color:var(--blue)">Evolución</div><h1>Tu suelo sube, tu techo espera</h1>
+ <section class="card"><h2>Valoración media por mes</h2>
+ <svg viewBox="0 0 600 180" style="width:100%"><polyline points="${pts}" fill="none" stroke="#0a47a6" stroke-width="4" stroke-linecap="round"/>
+ ${vals.map((v,i)=>`<circle cx="${40+i*(520/Math.max(1,months.length-1))}" cy="${150-(v-4)*18}" r="7" fill="#ffc400" stroke="#071a3d" stroke-width="2"/><text x="${40+i*(520/Math.max(1,months.length-1))}" y="172" text-anchor="middle" font-size="12" fill="#64748f">${months[i].slice(5)}</text>`).join('')}</svg>
+ <p class="mut sm">Tu nota es tu sensación postpartido, sin calibración externa: úsala como termómetro, no como veredicto.</p></section>
+ <div class="grid g2" style="margin-top:14px">
+ <section class="card"><h2>Por rol</h2>${group(g=>g.role||'—')}</section>
+ <section class="card"><h2>Por competición</h2>${group(g=>comp(g))}</section>
+ <section class="card"><h2>Compañeros</h2>${Object.entries(partners).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,v])=>`<div class="row"><span><b>${E(k)}</b></span><span class="chip">${v}</span></div>`).join('')}</section>
+ <section class="card"><h2>Contexto que importa</h2><p class="mut">Tu examen de ascenso es el autonómico como Principal. Ahí debe subir la media en la segunda mitad; el resto ya lo tienes.</p></section></div>`}
+
+/* --- Metas, desarrollo y tests (sin bucles de vencidos) --- */
+function vMetas(){
+ const acts=dedupeActions(D.actions.filter(active)).sort((a,b)=>String(a.due_on||'9999').localeCompare(String(b.due_on||'9999')));
+ const done=D.actions.filter(a=>a.status=='Cumplida').length;
+ const tests=D.tests.slice(0,8);
+ return `<div class="eyebrow" style="color:var(--blue)">Desarrollo</div><h1>Metas intermedias</h1>
+ <p class="mut">Sin seguimientos automáticos en bucle: solo metas que tú aprobaste. Los repetidos antiguos se agrupan en una línea.</p>
+ <section class="card"><h2>En curso (${acts.length}) · cumplidas ${done}</h2>
+ ${acts.map(a=>`<div class="row"><div><b>${E(a.title)}</b>${a.dup>1?` <span class="chip y">×${a.dup} agrupadas</span>`:''}
+ <div class="mut sm">${E(a.area||'')} · ${a.due_on?'hasta '+fd(a.due_on):'sin fecha'}${a.details?' · '+E(a.details):''}</div></div>
+ <span style="display:flex;gap:6px"><button class="btn g" onclick="completeAction('${a.id}')">Cumplida</button>
+ <button class="btn g" onclick="reprogram('${a.id}')">+30 días</button></span></div>`).join('')||'<p class="mut">Nada activo.</p>'}
+ <details><summary>Añadir meta</summary><label>Meta</label><input id="m_t" placeholder="Concreta y verificable">
+ <div class="f2"><div><label>Área</label><select id="m_a">${['General','Reglas','Mecánica','Posicionamiento','Señalización','Presencia','Comunicación','Control','Trabajo en equipo','Control de partido','Gestión de presión','Consistencia'].map(x=>`<option>${x}</option>`).join('')}</select></div>
+ <div><label>Fecha</label><input id="m_d" type="date"></div></div>
+ <p><button class="btn" onclick="addAction()">Guardar meta</button></p></details></section>
+ <section class="card" style="margin-top:14px"><h2>Tests de reglas</h2>
+ ${tests.map(t=>`<div class="row"><span><b>${E(monthName(String(t.month).slice(0,7)))}</b> <span class="mut sm">${t.taken_on?fd(t.taken_on):''}</span></span>
+ <span><b>${nf(t.score)}/${nf(t.max_score)}</b> <span class="chip ${t.score>=(t.pass_mark??20)?'o':'r'}">${t.score>=(t.pass_mark??20)?'APTO':'NO APTO'}</span></span></div>`).join('')||'<p class="mut">Sin tests registrados.</p>'}
+ <details><summary>Registrar test</summary><div class="f2">
+ <div><label>Mes</label><input id="t_m" type="month" value="${hoy().slice(0,7)}"></div>
+ <div><label>Fecha</label><input id="t_d" type="date" value="${hoy()}"></div>
+ <div><label>Nota</label><input id="t_s" type="number" step="0.5" min="0"></div>
+ <div><label>Sobre</label><input id="t_x" type="number" value="25"></div></div>
+ <label>Errores (uno por línea, opcional)</label><textarea id="t_e"></textarea>
+ <p><button class="btn" onclick="addTest()">Guardar test</button></p></details></section>`}
+async function completeAction(id){const{error}=await sb.from('development_actions').update({status:'Cumplida',completed_at:new Date().toISOString()}).eq('id',id);
+ if(error)return toast('Error: '+error.message);await load();render();toast('Meta cumplida. Eso sí es avanzar.')}
+async function reprogram(id){const a=D.actions.find(x=>x.id==id),base=a?.due_on&&a.due_on>hoy()?a.due_on:hoy();
+ const d=new Date(base+'T12:00:00');d.setDate(d.getDate()+30);
+ const{error}=await sb.from('development_actions').update({status:'Pendiente',due_on:d.toISOString().slice(0,10),completed_at:null}).eq('id',id);
+ if(error)return toast('Error: '+error.message);await load();render();toast('Reprogramada sin culpa.')}
+async function addAction(){const t=$('#m_t').value.trim();if(!t)return toast('Escribe la meta');
+ const{error}=await sb.from('development_actions').insert({title:t,area:$('#m_a').value,due_on:$('#m_d').value||null,priority:1,source:'manual',status:'Pendiente'});
+ if(error)return toast('Error: '+error.message);await load();render();toast('Meta guardada')}
+async function addTest(){const mo=$('#t_m').value,sc=parseFloat($('#t_s').value);
+ if(!mo||isNaN(sc))return toast('Pon mes y nota');
+ if(D.tests.some(t=>String(t.month).slice(0,7)==mo))return toast('Ya hay test ese mes');
+ const missed=$('#t_e').value.split('\n').map(x=>x.trim()).filter(Boolean);
+ const{error}=await sb.from('rules_tests').insert({month:mo+'-01',taken_on:$('#t_d').value||null,score:sc,max_score:parseFloat($('#t_x').value)||25,pass_mark:20,missed,notes:null});
+ if(error)return toast('Error: '+error.message);await load();render();toast(sc>=20?'Test APTO':'Test guardado: a por el siguiente')}
+
+/* --- Economía: misma lógica, lectura clara --- */
+function vEco(){
+ const gs=sGames().filter(g=>completed(g)&&(C100(g.total_fee)>0||g.net_override!=null));
+ const rows=gs.map(g=>({g,n:netOfGame(g),pm:pmOf(g.played_on,g.pay_month)}));
+ const led=D.ledger.map(x=>({x,pm:pmOf(x.occurred_on,x.pay_month),amt:(x.kind=='gasto'?-1:1)*(+x.amount||0),done:!!x.settled}));
+ const earned=rows.reduce((s,r)=>s+C100(r.n.net),0)/100+led.filter(l=>l.amt>0).reduce((s,l)=>s+C100(l.amt),0)/100;
+ const charges=led.filter(l=>l.amt<0).reduce((s,l)=>s+C100(-l.amt),0)/100;
+ const collected=rows.filter(r=>r.g.payment_status=='cobrado').reduce((s,r)=>s+C100(r.n.net),0)/100+led.filter(l=>l.done).reduce((s,l)=>s+C100(l.amt),0)/100;
+ const pending=rows.filter(r=>r.g.payment_status!='cobrado');
+ const byPm={};rows.forEach(r=>{(byPm[r.pm]=byPm[r.pm]||[]).push(r)});
+ const goal=+D.settings.income_goal||2500,matchNet=rows.reduce((s,r)=>s+C100(r.n.net),0)/100;
+ return `<div class="eyebrow" style="color:var(--blue)">Economía</div><h1>Lo ganado, sin humo</h1>
+ <div class="grid g3">
+ <div class="card dark"><div class="num">${eur(earned-charges)}</div><div class="mut sm">saldo temporada</div></div>
+ <div class="card"><div class="num">${eur(collected)}</div><div class="mut sm">cobrado</div></div>
+ <div class="card"><div class="num">${eur(pending.reduce((s,r)=>s+C100(r.n.net),0)/100)}</div><div class="mut sm">pendiente · ${pending.length} partidos</div></div></div>
+ <section class="card" style="margin-top:14px"><h2>Objetivo de temporada</h2>
+ <div class="bar"><i style="width:${Math.min(100,matchNet/goal*100)}%"></i></div>
+ <p class="mut sm">${eur(matchNet)} de ${eur(goal)} solo partidos (${Math.round(matchNet/goal*100)}%). IRPF ${nf(irpfDef())}% sobre honorario y extras, redondeo a par como Gesdeportiva; cobro el mes siguiente salvo ajuste.</p></section>
+ ${Object.keys(byPm).sort().reverse().map(pm=>`<section class="card" style="margin-top:14px">
+ <h2 style="text-transform:capitalize">${monthName(pm)} · ${eur(byPm[pm].reduce((s,r)=>s+C100(r.n.net),0)/100)}</h2>
+ ${byPm[pm].sort((a,b)=>String(b.g.played_on).localeCompare(String(a.g.played_on))).map(({g,n})=>`<div class="row">
+ <div><b>${E(g.home||'')} – ${E(g.away||'')}</b><div class="mut sm">${fd(g.played_on)} · bruto ${eur(n.gross)} · IRPF −${eur(n.ret)}${n.manual?' · ajustado':''}</div></div>
+ <span><b>${eur(n.net)}</b> <span class="chip ${g.payment_status=='cobrado'?'o':'y'}">${E(g.payment_status||'pendiente')}</span>
+ <button class="btn g" style="padding:7px 11px" onclick="location.hash='#/eco/${g.id}'">Editar</button></span></div>`).join('')}</section>`).join('')}
+ <section class="card" style="margin-top:14px"><h2>Movimientos</h2>
+ ${D.ledger.slice(0,20).map(x=>`<div class="row"><span><b>${E(x.concept||x.category||'Movimiento')}</b> <span class="mut sm">${fd(x.occurred_on)}</span></span>
+ <b style="color:${x.kind=='gasto'?'var(--bad)':'var(--ok)'}">${x.kind=='gasto'?'−':'+'}${eur(x.amount)}</b></div>`).join('')||'<p class="mut">Sin movimientos.</p>'}</section>`}
+function vEcoEdit(id){const g=D.games.find(x=>x.id==id);if(!g)return vEco();const n=netOfGame(g);
+ return `<a href="#/eco">‹ Economía</a><h1>${E(g.home||'')} – ${E(g.away||'')}</h1>
+ <section class="card"><p class="mut">${fd(g.played_on)} · ${E(catName(g))} · neto actual <b>${eur(n.net)}</b></p>
+ <div class="f2"><div><label>Honorario €</label><input id="e_f" type="number" step="0.01" value="${g.fee_referee??''}"></div>
+ <div><label>Transporte €</label><input id="e_t" type="number" step="0.01" value="${g.transport_fee??''}"></div>
+ <div><label>Extras €</label><input id="e_x" type="number" step="0.01" value="${g.extra_fee??0}"></div>
+ <div><label>IRPF % (vacío = general ${nf(irpfDef())})</label><input id="e_i" type="number" step="0.1" value="${g.irpf_rate??''}"></div>
+ <div><label>Neto exacto € (vacío = automático)</label><input id="e_n" type="number" step="0.01" value="${g.net_override??''}"></div>
+ <div><label>Mes de cobro (vacío = siguiente)</label><input id="e_pm" type="month" value="${g.pay_month?String(g.pay_month).slice(0,7):''}"></div>
+ <div><label>Estado</label><select id="e_s"><option value="pendiente" ${g.payment_status!='cobrado'?'selected':''}>Pendiente</option>
+ <option value="cobrado" ${g.payment_status=='cobrado'?'selected':''}>Cobrado</option></select></div>
+ <div><label>Fecha de cobro</label><input id="e_d" type="date" value="${g.paid_on||''}"></div></div>
+ <p><button class="btn" onclick="saveEco('${g.id}')">Guardar importe</button>
+ <button class="btn g" onclick="recalcEco('${g.id}')">Recalcular con tarifas</button></p>
+ <p class="mut sm">Guardar aquí marca el importe como manual, igual que en la versión anterior. Nada se cobra solo.</p></section>`}
+function recalcEco(id){const g=D.games.find(x=>x.id==id),p=calc(g.category_id,g.role,g.played_on,g.locality_id);
+ if(p.fee==null)return toast('No hay tarifa para esta categoría');$('#e_f').value=p.fee;$('#e_t').value=p.tr??'';toast('Tarifas aplicadas: revisa y guarda')}
+async function saveEco(id){const v=i=>$('#'+i).value,num=x=>x===''?null:parseFloat(String(x).replace(',','.'));
+ const f=num(v('e_f')),t=num(v('e_t')),x=num(v('e_x')),ir=num(v('e_i')),nt=num(v('e_n'));
+ if([f,t,x,ir,nt].some(n=>n!=null&&(isNaN(n)||n<0)))return toast('Revisa los importes');
+ const es=v('e_s'),pm=v('e_pm');
+ const row={fee_referee:f,transport_fee:t,extra_fee:x||0,irpf_rate:ir,net_override:nt,pay_month:pm?pm+'-01':null,
+  payment_status:es,paid_on:es==='cobrado'?(v('e_d')||hoy()):null,fee_source:'manual'};
+ const{error}=await sb.from('games').update(row).eq('id',id);
+ if(error)return toast('Error: '+error.message);await load();location.hash='#/eco';toast('Importe actualizado')}
+
+/* --- Disponibilidad inteligente --- */
+const DAYS=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'],HOURS=[9,10,11,12,13,14,15,16,17,18,19,20,21];
+function availState(){try{return JSON.parse(localStorage.getItem('arbitra-avail')||'{}')}catch(e){return{}}}
+function vDisp(){const st=availState();
+ return `<div class="eyebrow" style="color:var(--blue)">Disponibilidad inteligente</div><h1>Disponible con información</h1>
+ <section class="card"><h2>1 · Mira el calendario público</h2>
+ <p class="mut">Partidos con local de Lanzarote, día, hora y pabellón. Primera Nacional queda fuera salvo caso excepcional: no puedes pitarla en condiciones normales.</p>
+ <p><a class="btn" target="_blank" rel="noopener" href="https://fcbaloncesto.es/resultados-y-clasificaciones/" style="text-decoration:none">Calendario FCB</a>
+ <a class="btn g" target="_blank" rel="noopener" href="https://gesdeportiva.fcbaloncesto.es/partejornada-6/FCB" style="text-decoration:none">Hoja de jornada</a></p>
+ <p class="sm mut">Prioridad alta: Junior y Cadete Autonómico, Senior. Media: Infantil Autonómico, Junior/Cadete LIIC. Relleno: Minibasket y abajo. Ojo: los horarios se reprograman y las fechas sin hora son provisionales.</p></section>
+ <section class="card avail" style="margin-top:14px"><h2>2 · Marca tu rejilla</h2>
+ <table><tr><th></th>${HOURS.map(h=>`<th>${h}:00</th>`).join('')}</tr>
+ ${DAYS.map((d,di)=>`<tr><th style="text-align:left">${d}</th>${HOURS.map(h=>`<td><button class="${st[di+'-'+h]?'on':''}" onclick="toggleAvail(${di},${h},this)">${st[di+'-'+h]?'✓':''}</button></td>`).join('')}</tr>`).join('')}</table>
+ <p class="mut sm">La rejilla se guarda en este dispositivo. Mantén amplitud generosa: la estrategia ordena tu disponibilidad, no la esconde.</p>
+ <p><button class="btn y" onclick="copyAvail()">Copiar resumen para el formulario</button>
+ <button class="btn g" onclick="localStorage.removeItem('arbitra-avail');render()">Limpiar</button></p>
+ <textarea id="availOut" readonly placeholder="Aquí aparecerá el resumen por días"></textarea></section>`}
+function toggleAvail(d,h,btn){const st=availState(),k=d+'-'+h;st[k]=!st[k];if(!st[k])delete st[k];
+ localStorage.setItem('arbitra-avail',JSON.stringify(st));btn.classList.toggle('on',!!st[k]);btn.textContent=st[k]?'✓':''}
+function copyAvail(){const st=availState(),lines=DAYS.map((d,di)=>{const hs=HOURS.filter(h=>st[di+'-'+h]);
+ return hs.length?`${d}: ${hs.map(h=>h+':00').join(', ')}`:null}).filter(Boolean);
+ const txt=lines.join('\n')||'Sin franjas marcadas';$('#availOut').value=txt;
+ navigator.clipboard?.writeText(txt);toast('Resumen copiado')}
+
+/* --- Formularios simples: designación y registro --- */
+const catOptions=sel=>`<option value="">— Categoría —</option>`+D.cats.map(c=>`<option value="${c.id}" ${c.id==sel?'selected':''}>${E(c.competition?c.competition+' · ':'')}${E(c.name)}</option>`).join('');
+const locOptions=sel=>`<option value="">— Localidad —</option>`+D.rates.map(r=>`<option value="${r.id}" ${r.id==sel?'selected':''}>${E(r.locality)} · ${eur(r.amount)}</option>`).join('');
+function vNueva(){return `<a href="#/agenda">‹ Agenda</a><h1>Nueva designación</h1><section class="card">
+ <label>Fecha y hora</label><input id="a_d" type="datetime-local">
+ <div class="f2"><div><label>Local</label><input id="a_h"></div><div><label>Visitante</label><input id="a_a"></div>
+ <div><label>Categoría</label><select id="a_c">${catOptions()}</select></div>
+ <div><label>Rol</label><select id="a_r"><option>Principal</option><option>Auxiliar</option><option>Variable</option><option>Mesa</option></select></div>
+ <div><label>Localidad</label><select id="a_v">${locOptions()}</select></div>
+ <div><label>Compañero</label><input id="a_p"></div></div>
+ <p><button class="btn" onclick="saveAsg()">Guardar designación</button></p>
+ <p class="mut sm">Si me pasas el pantallazo en el chat, lo relleno yo y tú solo das el OK.</p></section>`}
+async function saveAsg(){const v=i=>$('#'+i).value||null;if(!v('a_d'))return toast('Pon fecha y hora');
+ const c=v('a_c'),row={starts_at:new Date(v('a_d')).toISOString(),home:v('a_h'),away:v('a_a'),category_id:c,role:v('a_r'),
+  locality_id:v('a_v'),partner:v('a_p'),format:'5x5',gender:c?cat(c)?.gender:null,source:'manual'};
+ const{error}=await sb.from('assignments').insert(row);
+ if(error)return toast('Error: '+error.message);await load();location.hash='#/agenda';toast('Designación guardada')}
+function vRegistrar(id){const a=D.assign.find(x=>x.id==id)||{};rating=0;
+ return `<a href="#/agenda">‹ Agenda</a><h1>Registrar partido</h1><section class="card">
+ <div class="f2"><div><label>Fecha</label><input id="n_d" type="date" value="${a.starts_at?String(a.starts_at).slice(0,10):hoy()}"></div>
+ <div><label>Categoría</label><select id="n_c">${catOptions(a.category_id)}</select></div>
+ <div><label>Local</label><input id="n_h" value="${E(a.home||'')}"></div>
+ <div><label>Visitante</label><input id="n_a" value="${E(a.away||'')}"></div>
+ <div><label>Rol</label><select id="n_r">${['Principal','Auxiliar','Variable','Mesa'].map(r=>`<option ${r==a.role?'selected':''}>${r}</option>`).join('')}</select></div>
+ <div><label>Localidad</label><select id="n_v">${locOptions(a.locality_id)}</select></div>
+ <div><label>Compañero</label><input id="n_p" value="${E(a.partner||'')}"></div>
+ <div><label>Estado</label><select id="n_ms"><option>Disputado</option><option>No celebrado</option><option>Suspendido</option><option>Aplazado</option></select></div></div>
+ <label>Tu valoración (sensaciones)</label><div class="rate">${[5,6,6.5,7,7.5,8,8.5,9,9.5,10].map(n=>`<button onclick="setRating(${n},this)">${nf(n)}</button>`).join('')}
+ <button onclick="setRating(0,this)">No evaluable</button></div>
+ <label>¿Qué salió bien?</label><textarea id="n_g"></textarea>
+ <label>Área de mejora</label><textarea id="n_i"></textarea>
+ <label>Compromiso postpartido (rastreable, opcional)</label><input id="n_cm" placeholder="Ej.: comprobar con la mesa antes de conceder tiempo muerto">
+ <div class="f2"><div><label>Área del compromiso</label><select id="n_cma">${['Reglas','Control','Gestión de presión','Comunicación','Trabajo en equipo','Consistencia','General'].map(x=>`<option>${x}</option>`).join('')}</select></div>
+ <div><label>Notas</label><input id="n_n"></div></div>
+ <p><button class="btn y" onclick="saveGame('${a.id||''}')">Guardar evaluación</button></p>
+ <p class="mut sm">El compromiso queda en el partido y como meta en Desarrollo con fecha a 14 días. Nada se crea solo sin que lo escribas.</p></section>`}
+function setRating(n,btn){rating=n;btn.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('on'));btn.classList.add('on')}
+async function saveGame(asgId){const v=i=>$('#'+i)?.value||null,date=v('n_d'),c=v('n_c'),role=v('n_r'),vn=v('n_v'),ms=v('n_ms');
+ if(!date||!v('n_h')||!v('n_a'))return toast('Completa fecha y equipos');
+ if(!rating&&ms=='Disputado')return toast('Pon valoración o marca No evaluable');
+ const p=calc(c,role,date,vn),cmText=(v('n_cm')||'').trim();
+ const commitments=cmText?[{t:cmText,area:v('n_cma'),r:null,source:'postpartido'}]:[];
+ const row={played_on:date,home:v('n_h'),away:v('n_a'),category_id:c,role,locality_id:vn,partner:v('n_p'),
+  overall:rating||null,match_status:ms,ratings:{},commitments,did_well:rating?v('n_g'):null,to_improve:rating?v('n_i'):null,
+  notes:v('n_n'),format:'5x5',gender:c?cat(c)?.gender:null,season_id:season()?.id||null,assignment_id:asgId||null,
+  fee_referee:ms=='Disputado'?p.fee:null,transport_fee:ms=='Disputado'?p.tr:null,
+  fee_source:ms=='Disputado'&&p.fee!=null?'calculada':null,source:asgId?'designación':'manual',match_type:'liga'};
+ const{data,error}=await sb.from('games').insert(row).select().single();
+ if(error)return toast('No se ha guardado: '+(error.code=='23505'?'este partido ya estaba registrado':error.message));
+ if(asgId)await sb.from('assignments').update({status:'Arbitrado'}).eq('id',asgId);
+ if(cmText){const d=new Date();d.setDate(d.getDate()+14);
+  await sb.from('development_actions').insert({title:cmText,area:v('n_cma'),details:'Compromiso postpartido · '+row.home+' – '+row.away,
+   due_on:d.toISOString().slice(0,10),priority:1,source:'postpartido-manual',status:'Pendiente',game_id:data.id})}
+ await load();location.hash='#/agenda';toast('Partido guardado y verificado en tu historial')}
+
+/* --- Acceso y arranque --- */
+function vLogin(msg){$('#nav').hidden=true;return `<section class="hero"><div class="eyebrow">ARBITRA</div>
+ <h1>Tu sistema arbitral,<br>renovado.</h1><p class="mut">Acceso privado con tu correo y contraseña de siempre. Tus datos no se han movido.</p><div class="ball"></div></section>
+ <section class="card" style="margin-top:14px;max-width:460px"><label>Correo</label><input id="l_e" type="email" autocomplete="username">
+ <label>Contraseña</label><input id="l_p" type="password" autocomplete="current-password" onkeydown="if(event.key=='Enter')login()">
+ <p><button class="btn y" onclick="login()">Entrar</button></p><p class="sm" style="color:var(--bad)">${E(msg||'')}</p></section>`}
+async function login(){const{error}=await sb.auth.signInWithPassword({email:$('#l_e').value,password:$('#l_p').value});
+ if(error){$('#app').innerHTML=vLogin('Email o contraseña incorrectos');return}start()}
+function render(){renderNav();const h=location.hash||'#/',app=$('#app');
+ if(h=='#/'||h=='#')app.innerHTML=vHome();
+ else if(h.startsWith('#/agenda'))app.innerHTML=vAgenda();
+ else if(h.startsWith('#/evo'))app.innerHTML=vEvo();
+ else if(h.startsWith('#/metas'))app.innerHTML=vMetas();
+ else if(h.startsWith('#/eco/'))app.innerHTML=vEcoEdit(h.slice(6));
+ else if(h.startsWith('#/eco'))app.innerHTML=vEco();
+ else if(h.startsWith('#/disp'))app.innerHTML=vDisp();
+ else if(h.startsWith('#/nueva'))app.innerHTML=vNueva();
+ else if(h.startsWith('#/registrar/'))app.innerHTML=vRegistrar(h.slice(12));
+ else if(h.startsWith('#/registrar'))app.innerHTML=vRegistrar('');
+ else app.innerHTML=vHome();
+ window.scrollTo(0,0)}
+async function start(){const{data}=await sb.auth.getSession();
+ if(!data.session){$('#app').innerHTML=vLogin();return}
+ $('#nav').hidden=false;$('#app').innerHTML='<div class="skel"></div>';await load();render()}
+addEventListener('hashchange',()=>{if(D.games.length||D.assign.length)render()});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+start();
+
+</script>
+</body>
+</html>
